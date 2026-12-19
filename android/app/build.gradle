@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.coffeebrew.assistant'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.coffeebrew.assistant'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            // Keystore lives outside the repository; set these via environment variables.
+            storeFile file(System.getenv('CB_KEYSTORE') ?: 'missing.jks')
+            storePassword System.getenv('CB_KEYSTORE_PASS')
+            keyAlias 'coffeebrew'
+            keyPassword System.getenv('CB_KEYSTORE_PASS')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// The web app at the repository root is the single source: copy it into the APK's assets.
+def copyWeb = tasks.register('copyWebApp', Copy) {
+    from(rootProject.file('../index.html'))
+    into(layout.buildDirectory.dir('webassets'))
+}
+android.sourceSets.main.assets.srcDir(layout.buildDirectory.dir('webassets'))
+tasks.named('preBuild') { dependsOn copyWeb }

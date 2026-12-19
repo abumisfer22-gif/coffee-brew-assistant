@@ -11,3 +11,16 @@
 ## التشغيل
 
 افتح `index.html` في أي متصفح، أو فعّل GitHub Pages للمستودع (Settings ← Pages ← Branch: `main` / root).
+
+## تطبيق أندرويد (APK)
+
+[تحميل coffee-brew.apk](https://github.com/abumisfer22-gif/coffee-brew-assistant/raw/main/coffee-brew.apk): يعمل على أندرويد 8 فما فوق.
+
+التطبيق يعرض `index.html` داخل WebView، ويُبقي الشاشة مضاءة أثناء فتحه. لبناء نسخة جديدة بعد تعديل `index.html`:
+
+```
+cd android
+CB_KEYSTORE=/path/to/coffeebrew.jks CB_KEYSTORE_PASS=... ./build-apk.sh
+```
+
+يحتاج Android SDK (build-tools 34 و platform 34) و JDK. مفتاح التوقيع غير موجود في المستودع.
