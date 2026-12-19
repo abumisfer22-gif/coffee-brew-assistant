@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مساعد تحضير القهوة المختصة</title>
+<meta name="description" content="تطبيق لتحضير القهوة المختصة يدعم V60 وكاليتا وكيمكس وإيروبريس والفرنش بريس والإسبريسو والموكا والكولد برو، مع خيار تحضير حار أو بارد مثلّج لكل أداة. يحسب كمية الماء ودرجة الحرارة والطحنة من وزن البن والنسبة، ويشغّل مؤقتاً دائرياً بملء الشاشة يعرض الوزن المتوقع لحظة بلحظة.">
+<meta name="theme-color" content="#2a1f19">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=El+Messiri:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141312);--panel:light-dark(#f6f4f1,#1d1b19);--line:light-dark(#e3ded7,#33302c);--ink:light-dark(#1b1917,#f2eee9);--mute:light-dark(#6f6862,#a39b93);--acc:light-dark(#2a1f19,#efe7de);--car:light-dark(#9a6a42,#c9986b);--on:light-dark(#fff,#141312)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 14px/1.5 "Tajawal",system-ui,sans-serif;overflow-x:clip}
+b,strong{font-weight:500}
+h1,h2,h3{font-family:"El Messiri",serif;font-weight:600;line-height:1.2;margin:0}
+.num{font-family:"Tajawal";font-weight:300;font-variant-numeric:tabular-nums}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--car);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:8px 0 4px;border-bottom:1px solid var(--line)}
+header small{display:none}
+.by{font-size:12px;color:var(--car);margin-top:1px}
+header h1{font-size:18px}
+header p{display:none}
+#methods{display:flex;gap:2px;padding:8px 0 6px;scrollbar-width:none;border-bottom:1px solid var(--line)}
+#methods button{flex:none;width:66px;border:0;background:none;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mute);font:400 11.5px/1.2 "Tajawal",sans-serif;white-space:nowrap}
+#methods i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);transition:all .25s}
+#methods svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+#methods button:hover i{border-color:var(--car)}
+#methods button[aria-pressed=true]{color:var(--ink);font-weight:500}
+#methods button[aria-pressed=true] i{background:var(--acc);color:var(--on);border-color:var(--acc);box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--car)}
+</style>
+<header class="wrap">
+  <small>دليل التحضير</small>
+  <h1>مساعد تحضير القهوة المختصة</h1>
+  <p>اختر أداة التحضير، وحدّد وزن البن، ثم اتبع المؤقت خطوة بخطوة.</p>
+</header>
+<nav class="wrap"><div id="methods" class="scroll" role="toolbar" aria-label="أداة التحضير"></div>
+  <div id="serve" role="group" aria-label="حار أو بارد">
+    <button type="button" data-i="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 4 5 6 5 11a5 5 0 01-10 0c0-3 2-4 2-6 2 1 3 3 3 3s1-4 0-8z"/></svg>حار</button>
+    <button type="button" data-i="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20 M3.3 7l17.4 10 M3.3 17l17.4-10 M9 4l3 2 3-2 M9 20l3-2 3 2"/></svg>بارد</button>
+  </div></nav>
+
+<style>
+#main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;margin-top:8px;border:1px solid var(--line);border-radius:6px}
+@media(max-width:780px){#main{grid-template-columns:minmax(0,1fr);margin-inline:12px}}
+@media(min-width:781px){#main{max-width:1068px;margin-inline:auto}#timer{border-inline-end:1px solid var(--line)}}
+.card{padding:10px}
+#timer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;text-align:start}
+#timer .info{display:flex;flex-direction:column;gap:2px}
+#timer .ctrl{grid-column:1/-1;justify-content:stretch}
+#timer .ctrl button{flex:1}
+#ringbox{position:relative;width:118px;aspect-ratio:1}
+#ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
+#ringbox circle{transition:stroke-dashoffset .3s linear}
+#ringtxt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#clock{font:200 26px/1 "Tajawal",sans-serif;direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#ringtxt{flex-direction:column;gap:2px}
+#live{color:var(--car);font-size:15px;font-weight:500;direction:ltr;font-variant-numeric:tabular-nums;min-height:1.1em;line-height:1.1}
+body.focus{overflow:hidden}
+body.focus #timer{position:fixed;inset:0;z-index:8;background:var(--bg);grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;text-align:center;gap:14px;padding:24px 20px;border:0}
+body.focus #timer .info{align-items:center;max-width:34em}
+body.focus #ringbox{width:min(76vw,46vh)}
+body.focus #clock{font-size:clamp(44px,13vw,84px)}
+body.focus #live{font-size:clamp(30px,9vw,56px);min-height:1.1em}
+body.focus #stepname{font-size:clamp(22px,6vw,32px)}
+body.focus #target{font-size:clamp(18px,5vw,26px)}
+body.focus #stepnote{font-size:16px;line-height:1.5}
+body.focus #next{font-size:15px}
+body.focus #timer .ctrl{width:min(100%,560px)}
+body.focus #timer .ctrl button{min-height:50px;font-size:16px}
+#stepname{font:600 15px/1.3 "El Messiri",serif}
+#target{color:var(--car);font-size:15px;font-weight:400}
+#stepnote{color:var(--mute);font-size:12px;margin:0;line-height:1.4}
+#next{color:var(--ink);opacity:.75;font-size:13px;font-weight:400}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ctrl button{min-height:36px;white-space:nowrap;border-radius:4px;padding:0 14px;font-size:14px;border:1px solid var(--line);background:transparent;font-weight:400}
+.ctrl button:hover{border-color:var(--ink)}
+#go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:500;min-width:0}
+#go:disabled{opacity:.35;cursor:not-allowed}
+</style>
+<main id="main">
+<section id="timer" class="card" aria-label="المؤقت">
+  <div id="ringbox">
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="90" fill="none" stroke="var(--line)" stroke-width="1"/>
+      <circle id="total" cx="100" cy="100" r="90" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="565.5" stroke-dashoffset="565.5"/>
+      <circle cx="100" cy="100" r="80" fill="none" stroke="var(--line)" stroke-width="5"/>
+      <circle id="arc" cx="100" cy="100" r="80" fill="none" stroke="var(--car)" stroke-width="5" stroke-dasharray="502.7" stroke-dashoffset="502.7"/>
+    </svg>
+    <div id="ringtxt"><div id="clock">0:00</div><div id="live" aria-live="off"></div></div>
+  </div>
+  <div class="info">
+    <div id="stepname"></div>
+    <div id="target"></div>
+    <p id="stepnote"></p>
+    <div id="next"></div>
+  </div>
+  <div class="ctrl">
+    <button id="go" type="button">ابدأ</button>
+    <button id="reset" type="button">إعادة</button>
+    <button id="snd" type="button" aria-pressed="true" aria-label="التنبيه الصوتي">الصوت</button>
+    <button id="fs" type="button" aria-pressed="false">تكبير</button>
+  </div>
+</section>
+
+<style>
+#recipe{background:var(--panel)}
+.acts{display:flex;gap:6px;margin-top:8px}
+.acts button{flex:1;min-height:36px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font:400 13px "Tajawal"}
+.acts button:hover{border-color:var(--car)}
+#mine{display:flex;gap:6px;margin-bottom:8px;scrollbar-width:none}
+#mine:empty{display:none}
+#mine span{flex:none;display:flex;align-items:center;border:1px solid var(--car);border-radius:999px;font-size:12px;overflow:hidden}
+#mine button{border:0;background:none;padding:5px 10px;font:500 12px "Tajawal";white-space:nowrap}
+#mine button+button{padding:5px 8px 5px 10px;color:var(--mute);border-inline-start:1px solid var(--line)}
+#recipe h2{display:none}
+#desc{color:var(--mute);margin:0 0 8px;font-size:12px;line-height:1.4}
+.field{margin-bottom:6px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.field label{display:flex;justify-content:space-between;font-weight:400;font-size:13px;color:var(--mute);margin-bottom:4px}
+.field label output{color:var(--ink);font-size:16px;direction:ltr;font-weight:500}
+.row{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.row button{width:32px;height:32px;flex:none;border:0;background:none;font-size:20px;font-weight:300}
+.row input[type=number]{flex:1;height:32px;font-size:16px!important;border:0;border-inline:1px solid var(--line);background:none;padding:0 12px;font-size:18px;text-align:center;direction:ltr;font-weight:400}
+input[type=range]{width:100%;accent-color:var(--car);height:24px;margin:0}
+.ends{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:-2px}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px;margin-top:8px;border-top:1px solid var(--line)}
+.stat{padding:5px 0;border-bottom:1px solid var(--line)}
+.stat small{color:var(--mute);display:block;font-size:12px}
+.stat b{font-size:14px;line-height:1.3;display:block;font-weight:500}
+.stat span{font-size:11px;color:var(--mute);display:block;line-height:1.3}
+#strength,#serve{display:flex;gap:6px}
+#serve svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#serve button:disabled{opacity:.5;cursor:default}
+nav #serve{padding:8px 0 0}
+@media(max-width:780px){nav #serve{margin-inline:12px}}
+@media(min-width:781px){nav #serve{max-width:1068px;margin-inline:auto}}
+#serve button{min-height:40px;font-size:14px}
+#strength button,#serve button{flex:1;min-height:34px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font:400 12px "Tajawal";color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s}
+#strength svg{width:11px;height:14px}
+#strength svg path{fill:none;stroke:currentColor;stroke-width:1.4}
+#strength button[aria-pressed=true],#serve button[aria-pressed=true]{border-color:var(--car);color:var(--ink);font-weight:500}
+#strength button[aria-pressed=true] svg .b{fill:var(--car);stroke:var(--car)}
+#strength button[aria-pressed=true] svg .c{stroke:var(--bg)}
+</style>
+<section id="recipe" class="card" aria-label="الوصفة">
+  <h2 id="mname"></h2>
+  <p id="desc"></p>
+  <div id="mine" class="scroll"></div>
+  <div class="duo">
+  <div class="field">
+    <label for="dose">وزن البن <output id="doseo"></output></label>
+    <div class="row">
+      <button type="button" data-d="-1" aria-label="أنقص">−</button>
+      <input id="dose" type="number" inputmode="decimal" step="0.5" min="5" max="80">
+      <button type="button" data-d="1" aria-label="زد">+</button>
+    </div>
+  </div>
+  <div class="field">
+    <label for="ratio">النسبة <output id="ratioo"></output></label>
+    <input id="ratio" type="range" step="0.5">
+    <div class="ends" aria-hidden="true"><span>أقوى</span><span>أخف</span></div>
+  </div>
+  </div>
+  <div class="field">
+    <label>القوة</label>
+    <div id="strength">
+      <button type="button" data-s="-1"><svg viewBox="0 0 12 16"><path class="b" d="M6 1C2.5 1 1 4.5 1 8s1.5 7 5 7 5-3.5 5-7-1.5-7-5-7z"/><path class="c" d="M6 1.5C4.5 5 7.5 11 6 14.5"/></svg>خفيفة</button>
+      <button type="button" data-s="0"><svg viewBox="0 0 12 16"><path class="b" d="M6 1C2.5 1 1 4.5 1 8s1.5 7 5 7 5-3.5 5-7-1.5-7-5-7z"/><path class="c" d="M6 1.5C4.5 5 7.5 11 6 14.5"/></svg><svg viewBox="0 0 12 16"><path class="b" d="M6 1C2.5 1 1 4.5 1 8s1.5 7 5 7 5-3.5 5-7-1.5-7-5-7z"/><path class="c" d="M6 1.5C4.5 5 7.5 11 6 14.5"/></svg>متوازنة</button>
+      <button type="button" data-s="1"><svg viewBox="0 0 12 16"><path class="b" d="M6 1C2.5 1 1 4.5 1 8s1.5 7 5 7 5-3.5 5-7-1.5-7-5-7z"/><path class="c" d="M6 1.5C4.5 5 7.5 11 6 14.5"/></svg><svg viewBox="0 0 12 16"><path class="b" d="M6 1C2.5 1 1 4.5 1 8s1.5 7 5 7 5-3.5 5-7-1.5-7-5-7z"/><path class="c" d="M6 1.5C4.5 5 7.5 11 6 14.5"/></svg><svg viewBox="0 0 12 16"><path class="b" d="M6 1C2.5 1 1 4.5 1 8s1.5 7 5 7 5-3.5 5-7-1.5-7-5-7z"/><path class="c" d="M6 1.5C4.5 5 7.5 11 6 14.5"/></svg>قوية</button>
+    </div>
+  </div>
+  <div id="stats"></div>
+  <div class="acts"><button type="button" id="saveR">حفظ كوصفة</button><button type="button" id="logB">سجّل تحضيراً</button></div>
+</section>
+</main>
+
+<style>
+.band{padding:10px 12px 2px}
+.band h2{font-size:15px;margin-bottom:4px;padding-bottom:4px;border-bottom:1px solid var(--ink)}
+#steps{list-style:none;margin:0;padding:0}
+#steps li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding:5px 2px;font-size:13px;transition:background .2s}
+#steps li.on{background:var(--panel)}
+#steps li.on time{color:var(--car);font-weight:500}
+#steps li.done{opacity:.45}
+#steps time{color:var(--mute);direction:ltr;text-align:start;font-variant-numeric:tabular-nums}
+#steps b{display:block;font:600 13px/1.3 "El Messiri",serif}
+#steps p{margin:0;color:var(--mute);font-size:11px;line-height:1.35}
+#steps .w{font-size:14px;font-weight:400;white-space:nowrap}
+</style>
+<details class="band wrap"><summary><h2 id="sh">الخطوات</h2></summary><ol id="steps"></ol></details>
+
+<style>
+#tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:28px}
+#tools label{display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--line);padding:5px 2px;font-size:13px;cursor:pointer}
+#tools input{width:18px;height:18px;accent-color:var(--car);flex:none;margin-top:2px}
+#tools small{font-size:12px}
+#tools input:checked+span{text-decoration:line-through;color:var(--mute)}
+#tools small{display:block;color:var(--mute)}
+</style>
+<details class="band wrap" id="logd"><summary><h2>سجل التحضيرات <small id="logn"></small></h2></summary><div id="log"></div></details>
+<details class="band wrap"><summary><h2 id="th">جهّز أدواتك</h2></summary><div id="tools"></div></details>
+
+<style>
+#fix{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:28px}
+#fix div{padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px}
+#fix b{display:block;font:600 14px/1.4 "El Messiri",serif}
+#fix p{margin:0;color:var(--mute)}
+summary{list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
+summary h2{display:flex;justify-content:space-between}summary h2::after{content:"+";font-weight:300}details[open] summary h2::after{content:"−"}
+#logn{font:400 12px "Tajawal";color:var(--mute);margin-inline-start:auto;padding-inline-end:8px;align-self:center}
+#log .e{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:13px}
+#log .e b{font:600 14px/1.3 "El Messiri",serif}
+#log .e p{margin:0;color:var(--mute);font-size:12px;grid-column:1/-1}
+#log .r{color:var(--car);letter-spacing:1px;font-size:12px}
+#log .x{grid-column:1/-1;display:flex;gap:12px}
+#log .x button{border:0;background:none;padding:2px 0;font:400 12px "Tajawal";color:var(--car)}
+#log .x button+button{color:var(--mute)}
+#log .empty{color:var(--mute);font-size:13px;padding:8px 2px}
+#ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#ov.on{display:flex}
+#ov form{background:var(--bg);width:min(100%,460px);border-radius:10px 10px 0 0;padding:16px;display:grid;gap:10px;max-height:90vh;overflow:auto}
+@media(min-width:600px){#ov{align-items:center}#ov form{border-radius:10px}}
+#ov h3{font-size:18px}
+#ov .sub{color:var(--mute);font-size:12px;margin:-6px 0 0}
+#ov label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+#ov input[type=text],#ov textarea{font:400 16px "Tajawal";border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:8px 10px;width:100%}
+#ov textarea{min-height:56px;resize:vertical}
+.rate,.taste{display:flex;gap:4px;flex-wrap:wrap}
+.rate button{border:0;background:none;padding:4px;color:var(--line)}
+.rate button.on{color:var(--car)}
+.rate svg{width:18px;height:24px;fill:currentColor}
+.taste button{border:1px solid var(--line);border-radius:999px;background:none;padding:5px 12px;font:400 13px "Tajawal"}
+.taste button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+#hint{font-size:12px;color:var(--car);margin:0;min-height:1em}
+#ov .btns{display:flex;gap:8px}
+#ov .btns button{flex:1;min-height:40px;border-radius:4px;border:1px solid var(--line);background:none;font:400 14px "Tajawal"}
+#ov .btns button[type=submit]{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:500}
+.own{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink);font-size:12px}
+.own a{color:var(--car);text-decoration:none}
+#toast{position:fixed;bottom:16px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--acc);color:var(--on);padding:8px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+#toast.on{opacity:1}
+footer{color:var(--mute);font-size:12px;padding:14px 12px 28px;margin-top:16px;border-top:1px solid var(--line)}
+</style>
+<details class="band wrap"><summary><h2 id="fh">الطعم ليس كما تريد؟</h2></summary><div id="fix"></div></details>
+<footer class="wrap">الوصفات نقطة بداية شائعة؛ عدّل الطحنة أولاً ثم الحرارة ثم النسبة، وغيّر متغيراً واحداً في كل مرة.
+<div class="own">© 2026 محمد القحطاني · <a href="mailto:Abumisfer22@gmail.com" dir="ltr">Abumisfer22@gmail.com</a></div></footer>
+
+<div id="ov" role="dialog" aria-modal="true"><form id="ovf"></form></div>
+<div id="toast" role="status"></div>
+<script>
+{
+// steps: [start sec, fraction of water target (or 'b' for bloom, null for no pour), name, note]
+const M=[
+ {id:'v60',name:'V60',desc:'قمع مخروطي بتصفية سريعة، يبرز الحموضة والنكهات الزهرية والفاكهية.',dose:15,ratio:16,rr:[13,18],temp:'92–94°',grind:'ناعم-متوسط',gdesc:'كالملح الناعم',
+  steps:[[0,'b','التفتيح','صب ضعف وزن البن ماءً، ثم حرّك القمع دائرياً ليتشبع كل البن'],[45,.6,'الصبة الأولى','صب دائري بطيء من المنتصف نحو الخارج دون لمس الورق'],[75,1,'الصبة الثانية','أكمل للوزن النهائي ثم لُف القمع لفة خفيفة لتسوية سطح البن'],[105,null,'التصفية','اترك الماء ينزل بالكامل؛ سطح مستوٍ يعني استخلاصاً متساوياً']],end:180,
+  tools:['قمع V60 وفلتر ورقي مناسب|اشطف الفلتر بماء ساخن وتخلّص من الماء','سيرفر أو كوب']},
+ {id:'kalita',name:'كاليتا ويف',desc:'قاع مسطح بثلاث فتحات، تصفية متوازنة وكوب حلو ومتماسك ويتسامح مع الأخطاء.',dose:15,ratio:16,rr:[14,18],temp:'92–94°',grind:'متوسط',gdesc:'كرمل البحر',
+  steps:[[0,'b','التفتيح','بلّل البن كله بلطف'],[40,.4,'الصبة الأولى','صبات صغيرة دائرية في المنتصف'],[70,.6,'الصبة الثانية','حافظ على مستوى ماء ثابت'],[100,.8,'الصبة الثالثة','نفس الإيقاع'],[130,1,'الصبة الأخيرة','أكمل للوزن النهائي'],[150,null,'التصفية','انتظر حتى يجف السطح']],end:210,
+  tools:['قمع كاليتا وفلتر ويف','سيرفر أو كوب']},
+ {id:'origami',name:'أوريغامي',desc:'قمع بأخاديد عميقة يقبل الفلتر المخروطي أو المسطح، سريع وصافٍ.',dose:15,ratio:16,rr:[14,18],temp:'92–94°',grind:'ناعم-متوسط',gdesc:'كالملح الناعم',
+  steps:[[0,'b','التفتيح','صب ضعف وزن البن وحرّك'],[40,.6,'الصبة الأولى','صب دائري ثابت'],[70,1,'الصبة الثانية','أكمل للوزن النهائي'],[95,null,'التصفية','انتظر نزول الماء']],end:165,
+  tools:['قمع أوريغامي وفلتر','سيرفر أو كوب']},
+ {id:'chemex',name:'كيمكس',desc:'فلتر سميك يحجز الزيوت فيعطي كوباً نظيفاً جداً وخفيفاً، مثالي لعدة أكواب.',dose:30,ratio:16,rr:[14,18],temp:'94–96°',grind:'متوسط-خشن',gdesc:'كالسكر الخشن',
+  steps:[[0,'b','التفتيح','صب ضعفي وزن البن وحرّك بلطف'],[45,.5,'الصبة الأولى','صب دائري حتى منتصف الماء'],[90,.75,'الصبة الثانية','حافظ على مستوى أسفل الحافة بـ 1 سم'],[135,1,'الصبة الأخيرة','أكمل للوزن النهائي'],[165,null,'التصفية','الطبقة الثلاثية من الفلتر جهة المصب']],end:270,
+  tools:['كيمكس وفلتر كيمكس|ضع الطبقات الثلاث جهة المصب واشطفه']},
+ {id:'clever',name:'كليفر',desc:'نقع ثم تصفية: سهل جداً وثابت النتائج، جسم أثقل من V60.',dose:18,ratio:16,rr:[14,18],temp:'93–95°',grind:'متوسط',gdesc:'كرمل البحر',
+  steps:[[0,1,'صب كل الماء','ضع الماء أولاً ثم البن (يقلل الانسداد) وحرّك 3 مرات'],[30,null,'النقع','غطّ واترك البن ينقع'],[120,null,'التصفية','ضعه فوق الكوب لتفتح الصمام'],[170,null,'الانتهاء','انتظر حتى ينزل كاملاً']],end:180,
+  tools:['كليفر وفلتر V60 أو #4','كوب أو سيرفر']},
+ {id:'aero',name:'إيروبريس',desc:'ضغط يدوي سريع، كوب غني ونظيف، ومرن جداً في الوصفات.',dose:15,ratio:15,rr:[11,17],temp:'85–90°',grind:'ناعم-متوسط',gdesc:'بين الملح الناعم والسكر',
+  steps:[[0,1,'صب كل الماء','صب بسرعة على البن'],[10,null,'التقليب والإغلاق','قلّب 3 مرات وركّب المكبس قليلاً لمنع التقطير'],[90,null,'الدوران','حرّك الإيروبريس دائرياً بلطف'],[100,null,'الضغط','اضغط بثبات حتى تسمع صوت الهواء']],end:130,
+  tools:['إيروبريس وفلتر ورقي|اشطف الفلتر في الغطاء','كوب متين للضغط']},
+ {id:'french',name:'فرنش بريس',desc:'غمر كامل بفلتر معدني: جسم ثقيل وقوام زيتي.',dose:30,ratio:15,rr:[12,17],temp:'94–96°',grind:'خشن',gdesc:'كالملح الخشن',
+  steps:[[0,1,'صب كل الماء','بلّل كل البن وانتظر'],[240,null,'كسر القشرة','حرّك السطح بالملعقة وأزل الرغوة'],[270,null,'الانتظار','اترك الرواسب تهبط ولا تضغط بعد'],[300,null,'الضغط والصب','اضغط بالكاد للسطح فقط وصب برفق']],end:330,
+  tools:['فرنش بريس','ملعقتان لإزالة الرغوة']},
+ {id:'esp',name:'إسبريسو',desc:'استخلاص مضغوط مركّز. النسبة هنا وزن الشوت الخارج مقابل البن.',dose:18,ratio:2,rr:[1.5,3],temp:'92–94°',grind:'ناعم جداً',gdesc:'كالدقيق تقريباً',step:.25,
+  steps:[[0,null,'التشبع المسبق','ابدأ الاستخلاص؛ أول قطرات عادة بعد 5–8 ثوان'],[7,1,'الاستخلاص','راقب الوزن في الكوب حتى الهدف'],[28,null,'أوقف','أوقف عند الوزن بين 25–32 ثانية']],end:30,
+  tools:['ماكينة إسبريسو وبورتافلتر','تامبر وموزّع|وزّع ثم اضغط بشكل مستوٍ','ميزان تحت الكوب']},
+ {id:'moka',name:'موكا بوت',desc:'تحضير على النار بضغط بخار خفيف، قهوة قوية قريبة من الإسبريسو.',dose:15,ratio:8,rr:[6,10],temp:'ماء ساخن',grind:'ناعم-متوسط',gdesc:'أخشن قليلاً من الإسبريسو',
+  steps:[[0,null,'التسخين','ماء ساخن حتى أسفل الصمام، بن مستوٍ بلا ضغط، نار متوسطة والغطاء مفتوح'],[90,null,'خروج القهوة','عند بدء الخروج اخفض النار'],[150,null,'أبعد عن النار','عندما يصبح اللون أفتح وتسمع صوت الغرغرة'],[160,null,'أوقف','برّد القاعدة بقطعة قماش مبللة وقدّم']],end:180,
+  tools:['موكا بوت','مصدر حرارة متوسطة'],approx:1},
+ {id:'cold',name:'كولد برو',desc:'نقع بارد طويل: قهوة ناعمة وحلوة وقليلة الحموضة. ركّز ثم خفّف عند التقديم.',dose:60,ratio:8,rr:[5,12],temp:'ماء بارد',grind:'خشن جداً',gdesc:'كالفلفل المجروش',long:1,
+  steps:[[0,1,'اخلط','بن خشن مع ماء بارد مفلتر وحرّك حتى يتبلل كله'],[0,null,'انقع','في الثلاجة 12–18 ساعة'],[0,null,'صفِّ','عبر فلتر ورقي أو قماش'],[0,null,'قدّم','خفّف المركّز بالماء أو الحليب 1:1 على ثلج']],end:0,
+  tools:['برطمان أو إبريق كبير','فلتر ورقي أو قماش']}
+];
+const BASE=[['ميزان بدقة 0.1 غ','مع مؤقت إن أمكن'],['مطحنة بأقراص (Burr)','الطحن قبل التحضير مباشرة'],['غلاية بفوهة رفيعة','وبتحكم بالحرارة إن أمكن'],['ماء مفلتر','الماء نحو 98% من كوبك'],['بن مختص طازج','يفضل 7–30 يوماً من التحميص']];
+const FIX=[['حامض أو لاذع','استخلاص ناقص: طحنة أنعم، أو ماء أسخن، أو وقت أطول.'],['مر أو جاف','استخلاص زائد: طحنة أخشن، أو ماء أبرد بدرجتين، أو صب أسرع.'],['مائي أو ضعيف','زِد البن (نسبة أصغر مثل 1:15) أو اجعل الطحنة أنعم قليلاً.'],['ثقيل جداً','قلّل البن (نسبة أكبر مثل 1:17).'],['التصفية بطيئة جداً','طحنة أخشن، وقلّل التحريك؛ الطحين الناعم يسد الفلتر.'],['التصفية سريعة جداً','طحنة أنعم، أو صب أبطأ ومن ارتفاع منخفض.']];
+
+const $=s=>document.querySelector(s);
+const st={m:'v60',dose:15,ratio:16,str:0,sound:true,iced:false,run:false,t0:0,acc:0,last:-1};
+try{Object.assign(st,JSON.parse(localStorage.getItem('coffee')||'{}'),{run:false,acc:0,last:-1})}catch(e){}
+if(st.m==='ice'){st.m='v60';st.iced=true}
+const save=()=>{try{localStorage.setItem('coffee',JSON.stringify({m:st.m,dose:st.dose,ratio:st.ratio,str:st.str,sound:st.sound,iced:st.iced}))}catch(e){}};
+const base=()=>M.find(x=>x.id===st.m)||M[0];
+const cur=()=>{const b=base();if(!st.iced||b.long)return b;const pour=!/^(esp|moka)$/.test(b.id),L=b.steps.length-1;
+  return {...b,name:b.name+' مثلّج',ice:pour?.4:0,overIce:!pour,gdesc:pour?b.gdesc+'، وأنعم درجة للمثلّج':b.gdesc,
+    steps:b.steps.map((s,i)=>i===L?[s[0],s[1],s[2],s[3]+(pour?'، ثم لُف السيرفر ليذوب الثلج وقدّم على ثلج جديد':'، ثم صبّه فوق كوب مليء بالثلج')]:s),
+    tools:[...b.tools,pour?'ثلج في السيرفر|ضعه قبل الصب؛ الماء الساخن نحو 60% والثلج 40%':'كوب مليء بالثلج']}};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const r1=v=>Math.round(v*10)/10;
+const water=()=>{const m=cur();return Math.round(st.dose*st.ratio*(m.id==='esp'?10:1))/(m.id==='esp'?10:1)};
+const steps=()=>{const m=cur(),W=water(),hot=m.ice?Math.round(W*(1-m.ice)):W;
+  let pv=0;return m.steps.map(([t,f,n,note],i)=>{const w=f==='b'?Math.round(st.dose*2):f==null?null:Math.round(hot*f);const o={t,n,note,end:(m.steps[i+1]||[m.end])[0],w,prev:pv};if(w!=null)pv=w;return o})};
+
+const IC={v60:'M4 5h16l-6 9h-4z M10 14v3h4v-3 M6 20h12',kalita:'M4 5h16l-3 8H7z M9 13v3h6v-3 M6 20h12 M9 9h6',origami:'M3 5h18l-3 9H6z M6 5l2 9 M10 5l1 9 M14 5l-1 9 M18 5l-2 9 M9 18h6',chemex:'M6 3h12l-5 8v2l5 8H6l5-8v-2z M9.5 11h5',clever:'M5 4h14l-2 10H7z M8 14h8v3H8z M6 20h12',aero:'M8 3h8 M9 3v14h6V3 M12 3v5 M7 17h10 M6 21h12',french:'M6 7h10v13H6z M11 2v5 M8 2h6 M16 10h2v6h-2 M6 12h10',esp:'M4 10h12v4a5 5 0 01-5 5H9a5 5 0 01-5-5z M16 11h2a2 2 0 010 4h-2 M8 3c0 2 2 2 2 4 M12 3c0 2 2 2 2 4 M3 21h14',moka:'M8 3h8l-1 6H9z M7 9h10l-2 12H9z M17 12h2 M12 1v2',cold:'M7 3h10v3H7z M6 6h12v15H6z M9 11h2v2H9z M13 14h2v2h-2z M9 17h2'};
+$('#methods').innerHTML=M.map(m=>`<button type="button" data-m="${m.id}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[m.id]}"/></svg></i>${m.name}</button>`).join('');
+$('#fix').innerHTML=FIX.map(([a,b])=>`<div><b>${a}</b><p>${b}</p></div>`).join('');
+
+function setup(keepDose){
+  const m=cur();
+  if(!keepDose){st.dose=m.dose;st.ratio=m.ratio;st.str=0}
+  document.querySelectorAll('#methods button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m.id));
+  $('#mname').textContent=m.name;$('#desc').textContent=m.desc;
+  const r=$('#ratio');r.min=m.rr[0];r.max=m.rr[1];r.step=m.step||.5;
+  const tl=[...BASE.filter(x=>!(m.id==='cold'&&/غلاية/.test(x[0]))),...m.tools.map(x=>x.split('|'))];
+  $('#tools').innerHTML=tl.map(([a,b],i)=>`<label><input type="checkbox" id="tl${i}"><span>${a}${b?`<small>${b}</small>`:''}</span></label>`).join('');
+  reset();
+}
+function render(){
+  const m=cur(),W=water();
+  $('#dose').value=st.dose;$('#doseo').textContent=st.dose+' g';
+  $('#ratio').value=st.ratio;$('#ratioo').textContent='1:'+st.ratio;
+  document.querySelectorAll('#strength button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===st.str));
+  const bm=base();document.querySelectorAll('#serve button').forEach(b=>{b.disabled=!!bm.long;b.setAttribute('aria-pressed',bm.long?b.dataset.i==='1':+b.dataset.i===+!!st.iced)});
+  const ice=m.ice?Math.round(W*m.ice):0;
+  const S=[
+    [m.id==='esp'?'وزن الشوت':'الماء',(m.ice?W-ice:W)+' g',m.ice?`ماء ساخن + ${ice} g ثلج`:m.overIce?'ثم يُصب فوق الثلج':m.id==='esp'?'في الكوب':m.long?'مركّز':m.approx?'تقريبي، حتى الصمام':'إجمالي الصب'],
+    ['الحرارة',m.temp,m.long?'من الثلاجة':m.approx?'من الغلاية':'مئوية'],
+    ['الطحنة',m.grind,m.gdesc],
+    ['الوقت',m.long?'12–18 ساعة':fmt(m.end),m.long?'في الثلاجة':'تقريباً'],
+    [m.id==='esp'?'المشروب':'الناتج',m.id==='esp'?'≈ '+Math.round(W*.9)+' ml':m.long?'≈ '+Math.round(W*.8)+' ml':'≈ '+Math.round(W*(m.ice?1:.88)-(m.ice?st.dose*2:0))+' ml','بعد امتصاص البن'],
+    ['أكواب',m.id==='esp'?'1 شوت':Math.max(1,Math.round(W/(m.long?120:220)))+'',m.long?'بعد التخفيف 1:1':'نحو 220 ml للكوب']
+  ];
+  $('#stats').innerHTML=S.map(([a,b,c])=>`<div class="stat"><small>${a}</small><b><bdi>${b}</bdi></b><span>${c}</span></div>`).join('');
+  const ss=steps();
+  $('#steps').innerHTML=ss.map((s,i)=>`<li id="s${i}"><time>${m.long?'—':fmt(s.t)}</time><div><b>${s.n}</b><p>${s.note}</p></div><span class="w">${s.w!=null?(m.id==='esp'?'→ ':'حتى ')+s.w+' g':''}</span></li>`).join('');
+  $('#go').disabled=!!m.long;
+  if(m.long){$('#clock').textContent='—';$('#stepname').textContent='نقع طويل';$('#target').textContent='12–18 س';$('#stepnote').textContent='الكولد برو لا يحتاج مؤقتاً؛ اتبع الخطوات بالأسفل.';$('#next').textContent='';$('#live').textContent=''}
+  else tick(true);
+  save();
+}
+function elapsed(){return st.acc+(st.run?(performance.now()-st.t0)/1000:0)}
+function tick(force){
+  const m=cur();if(m.long)return;
+  const e=Math.min(elapsed(),m.end),ss=steps();
+  let i=ss.findIndex(s=>e>=s.t&&e<s.end);if(i<0)i=e>=m.end?ss.length:0;
+  const done=e>=m.end;
+  $('#clock').textContent=fmt(e);
+  const s=ss[Math.min(i,ss.length-1)];
+  let live=null;
+  if(!done&&s.w!=null&&(st.run||st.acc>0)){const span=s.end-s.t,dur=m.id==='esp'?span:Math.min(span*.8,Math.max(10,(s.w-s.prev)/5));live=Math.round(s.prev+(s.w-s.prev)*Math.min(1,Math.max(0,(e-s.t)/dur)))}
+  $('#live').textContent=live!=null?live+' g':'';
+  if(done){$('#stepname').textContent='بالعافية!';$('#target').textContent='';$('#stepnote').textContent='انتهى التحضير. تذوّق، وإن لم يعجبك الطعم راجع الدليل بالأسفل.';$('#next').textContent=''}
+  else{$('#stepname').textContent=s.n;$('#target').textContent=s.w!=null?(m.id==='esp'?'→ ':'حتى ')+s.w+' g':'';$('#stepnote').textContent=s.note;
+    const n=ss[i+1];$('#next').textContent=n?`التالي عند ${fmt(n.t)}: ${n.n}`:`الانتهاء عند ${fmt(m.end)}`}
+  const p=done?1:(e-s.t)/Math.max(1,s.end-s.t);
+  $('#arc').style.strokeDashoffset=502.7*(1-p);
+  $('#total').style.strokeDashoffset=565.5*(1-e/m.end);
+  ss.forEach((_,k)=>{const li=$('#s'+k);if(li){li.classList.toggle('on',k===i&&!done&&(st.run||st.acc>0));li.classList.toggle('done',k<i||done)}});
+  if(i!==st.last&&!force&&(st.run)){if(st.last>=0||i>0)beep(done);st.last=i}
+  if(force)st.last=i;
+  if(done&&st.run){st.run=false;st.acc=m.end;$('#go').textContent='ابدأ';relLock();setTimeout(()=>{setFocus(false);openLog()},900)}
+}
+let ac=null,lock=null;
+function beep(fin){if(!st.sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=fin?660:880;g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.3,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(fin?.9:.35));o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1)}catch(e){}try{navigator.vibrate&&navigator.vibrate(fin?[200,100,200]:120)}catch(e){}}
+async function getLock(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+function relLock(){try{lock&&lock.release();lock=null}catch(e){}}
+function loop(){if(st.run){tick();requestAnimationFrame(loop)}}
+function setFocus(on){document.body.classList.toggle('focus',on);const b=$('#fs');if(b){b.textContent=on?'تصغير':'تكبير';b.setAttribute('aria-pressed',on)}}
+function reset(){setFocus(false);st.run=false;st.acc=0;st.last=-1;$('#go').textContent='ابدأ';relLock();render()}
+
+$('#go').addEventListener('click',()=>{
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  const m=cur();
+  if(st.run){st.acc=elapsed();st.run=false;$('#go').textContent='متابعة';relLock();tick(true)}
+  else{if(st.acc>=m.end){st.acc=0;st.last=-1}st.t0=performance.now();st.run=true;if(st.acc===0){st.last=0;beep(false)}$('#go').textContent='إيقاف';setFocus(true);getLock();loop()}
+});
+$('#reset').addEventListener('click',reset);
+$('#fs').addEventListener('click',()=>setFocus(!document.body.classList.contains('focus')));
+$('#snd').addEventListener('click',e=>{st.sound=!st.sound;e.target.setAttribute('aria-pressed',st.sound);e.target.textContent=st.sound?'الصوت':'صامت';save()});
+$('#methods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.m=b.dataset.m;setup(false)});
+document.querySelectorAll('.row button').forEach(b=>b.addEventListener('click',()=>{const step=cur().id==='cold'?5:cur().id==='esp'?.5:1;st.dose=Math.max(5,r1(st.dose+(+b.dataset.d)*step));if(!st.run)reset();else render()}));
+$('#dose').addEventListener('change',e=>{const v=parseFloat(e.target.value);if(v>0)st.dose=Math.min(500,r1(v));render()});
+$('#ratio').addEventListener('input',e=>{st.ratio=+e.target.value;st.str=99;render()});
+$('#serve').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;st.iced=b.dataset.i==='1';setup(true)});
+$('#strength').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=cur();st.str=+b.dataset.s;const d=m.id==='esp'?.5:m.long?2:1;st.ratio=Math.min(m.rr[1],Math.max(m.rr[0],m.ratio-st.str*d));render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.run)getLock()});
+$('#snd').setAttribute('aria-pressed',st.sound);$('#snd').textContent=st.sound?'الصوت':'صامت';
+setup(true);
+
+// Saved recipes and brew log live in this browser's localStorage.
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D={brews:[],recipes:[]};
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem('coffee_'+k)||'[]')}catch(e){return []}};
+const lsSet=k=>{try{localStorage.setItem('coffee_'+k,JSON.stringify(D[k]))}catch(e){}};
+D.brews=lsGet('brews');D.recipes=lsGet('recipes');
+const write=k=>lsSet(k);
+
+let tt;function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const mName=(id,ic)=>id==='ice'?'V60 مثلّج':((M.find(x=>x.id===id)||{}).name||'')+(ic?' مثلّج':'');
+const dfmt=ts=>new Date(ts).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'short'});
+const BEAN='<svg viewBox="0 0 12 16"><path d="M6 1C2.5 1 1 4.5 1 8s1.5 7 5 7 5-3.5 5-7-1.5-7-5-7z"/></svg>';
+const TASTE=[['sour','حامض'],['bal','متوازن'],['bitter','مر'],['weak','خفيف'],['heavy','ثقيل']];
+const HINT={sour:'في المرة القادمة: طحنة أنعم قليلاً أو ماء أسخن.',bitter:'في المرة القادمة: طحنة أخشن قليلاً أو ماء أبرد بدرجتين.',weak:'في المرة القادمة: نسبة أقوى (بن أكثر).',heavy:'في المرة القادمة: نسبة أخف (بن أقل).',bal:'ممتاز، احفظها كوصفة لتعود إليها.'};
+
+function drawMine(){
+  $('#mine').innerHTML=D.recipes.slice().sort((a,b)=>b.ts-a.ts).map(r=>`<span><button type="button" data-use="${esc(r.id)}">${esc(r.name)}</button><button type="button" data-delr="${esc(r.id)}" aria-label="حذف">×</button></span>`).join('');
+}
+function drawLog(){
+  const L=D.brews.slice().sort((a,b)=>b.ts-a.ts);
+  $('#logn').textContent=L.length?L.length+' تحضير':'';
+  $('#log').innerHTML=L.length?L.map(e=>`<div class="e"><b>${esc(e.bean||'بن غير مسمّى')}${e.roaster?' · '+esc(e.roaster):''}</b><span class="r">${'●'.repeat(+e.rating||0)}${'○'.repeat(5-(+e.rating||0))}</span>
+    <p>${esc(dfmt(e.ts))} · ${esc(mName(e.m,e.iced))} · ${esc(e.dose)} g · 1:${esc(e.ratio)}${e.taste?' · '+esc((TASTE.find(t=>t[0]===e.taste)||[])[1]||''):''}</p>
+    ${e.note?`<p>${esc(e.note)}</p>`:''}
+    <div class="x"><button type="button" data-redo="${esc(e.id)}">أعد هذه الوصفة</button><button type="button" data-dellog="${esc(e.id)}">حذف</button></div></div>`).join(''):'<div class="empty">لا توجد تحضيرات بعد. بعد انتهاء المؤقت سيُطلب منك تقييم الكوب.</div>';
+}
+function load(r){st.m=r.m;st.iced=r.m==='ice'||!!r.iced;if(st.m==='ice')st.m='v60';st.dose=+r.dose;st.ratio=+r.ratio;st.str=99;setup(true);window.scrollTo({top:0,behavior:'smooth'})}
+function close(){$('#ov').classList.remove('on')}
+function openLog(){
+  const last=D.brews.slice().sort((a,b)=>b.ts-a.ts)[0]||{};
+  let rating=0,taste='';
+  const f=$('#ovf');
+  f.innerHTML=`<h3>كيف كان الكوب؟</h3><p class="sub">${esc(cur().name)} · ${st.dose} g · 1:${st.ratio}</p>
+  <label>البن<input type="text" id="fBean" placeholder="مثال: إثيوبيا غوجي" value="${esc(last.bean||'')}"></label>
+  <label>المحمصة<input type="text" id="fRoast" value="${esc(last.roaster||'')}"></label>
+  <label>التقييم<div class="rate">${[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" aria-label="${i}">${BEAN}</button>`).join('')}</div></label>
+  <label>الطعم<div class="taste">${TASTE.map(([k,t])=>`<button type="button" data-t="${k}">${t}</button>`).join('')}</div></label>
+  <p id="hint"></p>
+  <label>ملاحظات<textarea id="fNote" placeholder="نكهات، إحساس، أي تعديل"></textarea></label>
+  <div class="btns"><button type="submit">حفظ</button><button type="button" id="fCancel">إلغاء</button></div>`;
+  $('#ov').classList.add('on');
+  f.querySelector('.rate').onclick=e=>{const b=e.target.closest('button');if(!b)return;rating=+b.dataset.r;f.querySelectorAll('.rate button').forEach(x=>x.classList.toggle('on',+x.dataset.r<=rating))};
+  f.querySelector('.taste').onclick=e=>{const b=e.target.closest('button');if(!b)return;taste=b.dataset.t;f.querySelectorAll('.taste button').forEach(x=>x.classList.toggle('on',x===b));$('#hint').textContent=HINT[taste]||''};
+  $('#fCancel').onclick=close;
+  f.onsubmit=e=>{e.preventDefault();
+    const o={id:nid(),ts:Date.now(),m:st.m,iced:!!st.iced,dose:st.dose,ratio:st.ratio,bean:$('#fBean').value.trim().slice(0,80),roaster:$('#fRoast').value.trim().slice(0,60),rating,taste,note:$('#fNote').value.trim().slice(0,400)};
+    D.brews.push(o);write('brews');drawLog();close();toast('تم حفظ التحضير')};
+}
+function openSave(){
+  const f=$('#ovf');
+  f.innerHTML=`<h3>حفظ كوصفة</h3><p class="sub">${esc(cur().name)} · ${st.dose} g · 1:${st.ratio}</p>
+  <label>اسم الوصفة<input type="text" id="fName" placeholder="مثال: V60 الصباح" required></label>
+  <div class="btns"><button type="submit">حفظ</button><button type="button" id="fCancel">إلغاء</button></div>`;
+  $('#ov').classList.add('on');$('#fName').focus();
+  $('#fCancel').onclick=close;
+  f.onsubmit=e=>{e.preventDefault();const n=$('#fName').value.trim().slice(0,40);if(!n)return;
+    const o={id:nid(),ts:Date.now(),name:n,m:st.m,iced:!!st.iced,dose:st.dose,ratio:st.ratio};
+    D.recipes.push(o);write('recipes');drawMine();close();toast('تم حفظ الوصفة')};
+}
+$('#saveR').addEventListener('click',openSave);
+$('#logB').addEventListener('click',openLog);
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#ov').classList.contains('on'))close();else setFocus(false)}});
+$('#mine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.use){const r=D.recipes.find(x=>x.id===b.dataset.use);if(r){load(r);toast('تم تحميل: '+r.name)}}
+  if(b.dataset.delr){const i=D.recipes.findIndex(x=>x.id===b.dataset.delr);if(i>-1){D.recipes.splice(i,1);write('recipes');drawMine();toast('حُذفت الوصفة')}}});
+$('#log').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.redo){const r=D.brews.find(x=>x.id===b.dataset.redo);if(r)load(r)}
+  if(b.dataset.dellog){const i=D.brews.findIndex(x=>x.id===b.dataset.dellog);if(i>-1){D.brews.splice(i,1);write('brews');drawLog()}}});
+drawMine();drawLog();
+}
+</script>
+</body>
+</html>
